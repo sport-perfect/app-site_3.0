@@ -72,6 +72,14 @@
     body { overflow-x: clip; max-width: 100%; overscroll-behavior-x: none; }
     #toast { max-width: calc(100vw - 2rem); }
     #toast-text { white-space: normal; text-align: center; }
+  /* Interface allégée */
+    .border-line { border-color: transparent !important; }
+    .divide-line > :not([hidden]) ~ :not([hidden]) { border-color: rgba(41, 38, 35, 0.05) !important; }
+    input, select, textarea { box-shadow: inset 0 0 0 1px rgba(41, 38, 35, 0.08); }
+    select { max-width: 100%; min-width: 0; }
+    div:has(> #pref-quiet-slot) { flex-wrap: wrap; width: 100%; min-width: 0; }
+    #pref-quiet-slot { flex: 1 1 12rem; min-width: 0; max-width: 100%; }
+    input[type="date"], input[type="time"] { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; min-height: 2.75rem; }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -108,24 +116,6 @@
           <span id="mobile-timer-badge" class="sm:hidden tabular-nums">Repos</span>
         </button>
       </div>
-
-      <!-- Navigation principale par onglets -->
-      <nav class="flex items-center gap-1 p-1 rounded-2xl bg-[#F2ECE3] border border-line/80 overflow-x-auto no-scrollbar" aria-label="Navigation principale">
-        <button id="nav-planning" type="button" onclick="switchMainTab('planning')" class="flex-1 min-w-max px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-          Planning
-        </button>
-        <button id="nav-programme" type="button" onclick="switchMainTab('programme')" class="flex-1 min-w-max px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-          Programme
-        </button>
-        <button id="nav-seances" type="button" onclick="switchMainTab('seances')" class="flex-1 min-w-max px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Séances</button>
-        <button id="nav-muscles" type="button" onclick="switchMainTab('muscles')" class="flex-1 min-w-max px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">Groupes musculaires</button>
-        <button id="nav-carnet" type="button" onclick="switchMainTab('carnet')" class="flex-1 min-w-max px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-          Carnet de suivi
-        </button>
-        <button id="nav-seche" type="button" onclick="switchMainTab('seche')" class="flex-1 min-w-max px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition">
-          Sèche & Repères
-        </button>
-      </nav>
     </div>
   </header>
 
@@ -181,14 +171,8 @@
               <button id="btn-run-1" type="button" onclick="setRunCount(1)" class="px-2 py-0.5 rounded-lg font-semibold transition">1x</button>
               <button id="btn-run-2" type="button" onclick="setRunCount(2)" class="px-2 py-0.5 rounded-lg font-semibold transition">2x</button>
             </div>
-            <button
-              type="button"
-              onclick="resetDefaultSchedule()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-paper hover:bg-[#F2ECE3] border border-line text-xs font-medium text-ink transition"
-            >
-              <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
-              Semaine type
-            </button>
+            <button type="button" onclick="saveTemplateWeek()" class="px-3.5 py-2 rounded-xl bg-paper text-xs font-semibold text-ink">Enregistrer semaine type</button>
+            <button type="button" onclick="restoreTemplateWeek()" class="px-3.5 py-2 rounded-xl bg-paper text-xs font-semibold text-ink">Rétablir semaine type</button>
           </div>
         </div>
 
@@ -209,7 +193,7 @@
           <div class="flex flex-wrap items-center gap-4">
             <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
               <input id="toggle-avoid-peak" type="checkbox" onchange="setAvoidPeakHours(this.checked)" class="w-4 h-4 rounded accent-[#6CA685] cursor-pointer" />
-              <span class="text-xs font-semibold text-ink">Privilégier la basse affluence Fitness Park</span>
+              <span class="text-xs font-semibold text-ink">Privilégier la basse affluence</span>
             </label>
             <div class="flex items-center gap-2">
               <label for="pref-quiet-slot" class="text-xs font-medium text-muted">Créneau calme préféré</label>
@@ -409,6 +393,7 @@
     <!-- ================================================================= -->
     <section id="tab-seances" class="hidden space-y-5"><h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink tracking-tight">Séances</h2><div id="seances-slot" class="space-y-4"></div></section>
     <section id="tab-muscles" class="hidden space-y-5"><h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink tracking-tight">Groupes musculaires</h2><div id="muscles-slot"></div></section>
+    <section id="tab-compte" class="hidden space-y-5"><h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink tracking-tight">Compte</h2><div id="compte-body"></div></section>
     <section id="tab-carnet" class="hidden space-y-6">
       <div>
         <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink tracking-tight">Carnet de suivi</h2>
@@ -514,6 +499,19 @@
     <section id="tab-seche" class="hidden space-y-6">
       <div>
         <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink tracking-tight">Sèche hybride & repères</h2>
+      </div>
+
+      <div class="bg-surface rounded-2xl p-5 space-y-4">
+        <h3 class="text-sm font-semibold text-ink">Aujourd’hui</h3>
+        <div class="flex flex-col sm:flex-row items-center gap-5">
+          <div id="kcal-donut" class="relative w-40 h-40 shrink-0"></div>
+          <div class="flex-1 w-full space-y-3">
+            <div id="kcal-summary"></div>
+            <div class="flex gap-2"><input id="meal-text" type="text" placeholder="ex : 2 œufs, riz, yaourt" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-paper text-ink" /><button type="button" onclick="addMeal()" class="px-4 rounded-xl bg-ink text-paper text-sm font-semibold">Ajouter</button></div>
+            <p id="meal-hint" class="text-xs text-muted"></p>
+          </div>
+        </div>
+        <div id="meal-list" class="divide-y divide-line"></div>
       </div>
 
       <!-- Calculateur de sèche -->
@@ -799,14 +797,15 @@
   <!-- TOAST DISCRET                                                        -->
   <!-- =================================================================== -->
   <div id="settings-backdrop" class="hidden fixed inset-0 z-[55] bg-ink/35" onclick="closeSettings()"></div>
-  <aside id="settings-drawer" class="fixed top-0 bottom-0 left-0 z-[56] w-80 max-w-[85vw] bg-surface border-r border-line shadow-float p-5 space-y-4 overflow-y-auto -translate-x-full transition-transform duration-200" style="padding-top: calc(1.25rem + env(safe-area-inset-top, 0px))" aria-label="Paramètres">
-    <div class="flex items-center justify-between"><h3 class="font-serif text-xl font-semibold text-ink">Paramètres</h3><button type="button" onclick="closeSettings()" class="p-1.5 rounded-lg hover:bg-paper text-muted" aria-label="Fermer"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg></button></div>
-    <div id="settings-account"></div>
-    <div class="space-y-2">
-      <button type="button" onclick="startQuiz()" class="w-full text-left px-3.5 py-3 rounded-xl bg-paper hover:bg-[#F2ECE3] border border-line text-sm font-semibold text-ink">Refaire le questionnaire<span class="block text-[11px] font-normal text-muted mt-0.5">Remplace ton planning et tes réglages (une copie reste sur l’appareil).</span></button>
-      <button type="button" onclick="doLogout()" class="w-full text-left px-3.5 py-3 rounded-xl bg-paper hover:bg-[#F2ECE3] border border-line text-sm font-semibold text-ink">Se déconnecter</button>
-    </div>
-    <div id="settings-extra" class="pt-3 border-t border-line text-xs text-subtle">Autres paramètres à venir.</div>
+  <aside id="settings-drawer" class="fixed top-0 bottom-0 left-0 z-[56] w-72 max-w-[85vw] bg-surface shadow-float p-4 space-y-1 overflow-y-auto -translate-x-full transition-transform duration-200" style="padding-top: calc(1rem + env(safe-area-inset-top, 0px))" aria-label="Menu">
+    <div class="flex items-center justify-between px-2 pb-3"><span class="font-serif text-xl font-semibold text-ink">Sport Perfect</span><button type="button" onclick="closeSettings()" class="p-1.5 rounded-lg text-muted" aria-label="Fermer"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg></button></div>
+    <button type="button" id="dn-planning" onclick="goTab('planning')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition text-muted">Planning</button>
+    <button type="button" id="dn-programme" onclick="goTab('programme')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition text-muted">Programme</button>
+    <button type="button" id="dn-seances" onclick="goTab('seances')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition text-muted">Séances</button>
+    <button type="button" id="dn-muscles" onclick="goTab('muscles')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition text-muted">Groupes musculaires</button>
+    <button type="button" id="dn-carnet" onclick="goTab('carnet')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition text-muted">Carnet de suivi</button>
+    <button type="button" id="dn-seche" onclick="goTab('seche')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition text-muted">Sèche & Repères</button>
+    <div class="pt-3"><button type="button" id="dn-compte" onclick="goTab('compte')" class="w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition text-muted">Compte</button></div>
   </aside>
   <div id="auth-overlay" class="hidden fixed inset-0 z-[70] bg-paper overflow-y-auto" style="padding-top: env(safe-area-inset-top, 0px)"><div id="auth-card" class="max-w-md mx-auto px-5 py-8"></div></div>
   <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200">
@@ -2219,6 +2218,7 @@
 
     function saveState() {
       state._savedAt = Date.now();
+      try { const au = JSON.parse(localStorage.getItem('sp_auth_v1') || 'null'); if (au && au.email) localStorage.setItem('sp_data::' + au.email, JSON.stringify(state)); } catch (err) {}
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
@@ -2320,10 +2320,11 @@
     function switchMainTab(tabName) {
       applyGymVisibility();
       if (!usesGym() && ['programme', 'seances', 'muscles'].includes(tabName)) tabName = 'planning';
+      markNav(tabName);
       state.activeTab = tabName;
       saveState();
 
-      const tabs = ['planning', 'programme', 'seances', 'muscles', 'carnet', 'seche'];
+      const tabs = ['planning', 'programme', 'seances', 'muscles', 'carnet', 'seche', 'compte'];
       tabs.forEach((t) => {
         const sec = document.getElementById(`tab-${t}`);
         const nav = document.getElementById(`nav-${t}`);
@@ -2338,8 +2339,9 @@
 
       if (tabName === 'planning') renderPlanning();
       if (['programme', 'seances', 'muscles'].includes(tabName)) renderProgramme();
+      if (tabName === 'compte') renderCompte();
       if (tabName === 'carnet') renderCarnet();
-      if (tabName === 'seche') { restoreNutritionInputs(); updateNutritionCalc(); }
+      if (tabName === 'seche') { restoreNutritionInputs(); updateNutritionCalc(); renderKcal(); }
     }
 
     // ------------------------------------------------------------------
@@ -2733,17 +2735,7 @@
       });
 
       const blocks = [];
-      if (state.lastAdaptations && state.lastAdaptations.length) {
-        blocks.push(`
-          <div class="rounded-xl bg-sageBg/80 border border-sageBorder px-3.5 py-2.5 text-xs text-sageInk space-y-1">
-            <div class="font-semibold">Réorganisation automatique appliquée (zéro superposition) :</div>
-            <ul class="space-y-0.5 pl-3 list-disc">
-              ${state.lastAdaptations.slice(0, 6).map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-            </ul>
-          </div>
-        `);
-      }
-
+      
       alerts.forEach((a) => {
         blocks.push(`
           <div class="rounded-xl border px-3.5 py-2 text-xs ${a.tone}">
@@ -2811,9 +2803,10 @@
       }
 
       const histEl = document.getElementById('crowd-histogram');
+      const peak = Math.max(...arr);
       if (histEl) {
         histEl.innerHTML = `
-          <div class="grid grid-cols-17 gap-1 sm:gap-1.5 items-end h-32 px-1" style="grid-template-columns: repeat(17, minmax(0, 1fr));">
+          <div class="grid grid-cols-17 gap-1.5 sm:gap-2 items-end h-48 px-1" style="grid-template-columns: repeat(17, minmax(0, 1fr));">
             ${arr
               .map((pct, i) => {
                 const h = i + 6;
@@ -2829,11 +2822,11 @@
                 const showLabel = h % 2 === 0 || h === 22;
                 return `
                   <div class="flex flex-col items-center justify-end h-full gap-1 group" title="${DAYS_FULL[day]} ${h}h–${h + 1}h : ${pct}% d'affluence${isGym ? ' (Ta séance)' : ''}">
-                    <span class="text-[9px] font-semibold tabular-nums ${isGym ? 'text-ink' : 'text-subtle opacity-0 group-hover:opacity-100'} transition">${pct}%</span>
+                    <span class="text-[11px] font-semibold tabular-nums ${isGym || pct === peak ? 'text-ink font-bold' : 'text-subtle opacity-0 group-hover:opacity-100'} transition">${pct}</span>
                     <div class="w-full flex-1 flex items-end">
                       <div class="w-full rounded-t-md ${barColor} transition-all" style="height: ${barHeight}%"></div>
                     </div>
-                    <span class="text-[9px] tabular-nums ${isGym ? 'font-bold text-ink' : 'text-subtle'}">${showLabel ? h + 'h' : ''}</span>
+                    <span class="text-[11px] tabular-nums ${isGym ? 'font-bold text-ink' : 'text-subtle'}">${showLabel ? h + 'h' : ''}</span>
                   </div>
                 `;
               })
@@ -3087,7 +3080,7 @@
       el.innerHTML = DAYS_SHORT.map((lbl, i) => `<button type="button" onclick="toggleGymDay(${i})" aria-pressed="${on.has(i)}" class="h-11 rounded-xl border text-xs font-semibold transition ${on.has(i) ? 'bg-peachBg border-peachBorder text-peachInk' : 'bg-surface border-line text-muted hover:text-ink'}">${lbl}</button>`).join('');
       const manual = Boolean(state.gymDays) || state.events.some((e) => e.category === 'gym' && e.dayLocked);
       const hint = document.getElementById('gym-days-hint');
-      if (hint) hint.textContent = `${on.size} séance${on.size > 1 ? 's' : ''} / semaine · ` + (manual ? 'jours choisis par toi, les horaires s’adaptent' : 'placement automatique — touche un jour pour choisir');
+      if (hint) hint.textContent = `${on.size} séance${on.size > 1 ? 's' : ''} / semaine · ` + (manual ? 'jours choisis' : 'placement auto');
     }
 
     function renderPlanning() {
@@ -3678,6 +3671,7 @@
     function toggleExerciseCheck(logKey, checked) {
       if (!state.workoutLogs[logKey]) state.workoutLogs[logKey] = { checked: false, weight: '', reps: '' };
       state.workoutLogs[logKey].checked = Boolean(checked);
+      state.workoutLogs[logKey].at = checked ? Date.now() : 0;
       saveState();
       renderProgramme();
     }
@@ -3689,6 +3683,7 @@
     }
 
     function renderProgramme() {
+      expireChecks();
       const { workouts, meta, duos, weekCycle } = buildDynamicWorkouts();
       const activeKeys = duos.map((d) => d.workoutKey);
 
@@ -5057,6 +5052,7 @@
       restoreNutritionInputs();
       setTimeout(initCloudSync, 0);
       setupViews();
+      expireChecks();
       showAuthGate();
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
       syncGymEventTitles();
@@ -5067,32 +5063,42 @@
     });
   </script>
 <script>
-// ===== Compte, paramètres & questionnaire de départ =====
+// ===== Comptes, menu & outils du jour =====
 const SP_AUTH = window.SP_CONFIG || { url: '', anonKey: '' };
-const AUTH_KEY = 'sp_auth_v1';
+const AUTH_KEY = 'sp_auth_v1', ACC_KEY = 'sp_accounts_v1';
 const isRemote = () => Boolean(SP_AUTH.url && SP_AUTH.anonKey);
-const authGet = () => { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { return null; } };
-const authSet = (o) => { try { localStorage.setItem(AUTH_KEY, JSON.stringify(o)); } catch (e) {} };
+const jget = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const authGet = () => jget(AUTH_KEY), authSet = (o) => jset(AUTH_KEY, o);
+function accounts() {
+  const m = jget(ACC_KEY) || {}, a = authGet();
+  if (a && a.hash && a.email && !m[a.email]) { m[a.email] = { pseudo: a.pseudo, salt: a.salt, hash: a.hash, verified: Boolean(a.verified) }; jset(ACC_KEY, m); }
+  return m;
+}
+accounts();
 const $ = (id) => document.getElementById(id);
 const val = (id) => ($(id) ? $(id).value.trim() : '');
 const amsg = (t) => { const m = $('auth-msg'); if (m) m.textContent = t; };
 let pend = null, quiz = null;
 
-async function sb(path, body) {
-  const r = await fetch(SP_AUTH.url + '/auth/v1' + path, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SP_AUTH.anonKey }, body: JSON.stringify(body) });
+async function sb(path, body, o = {}) {
+  const r = await fetch(SP_AUTH.url + path, { method: o.method || 'POST', headers: { 'Content-Type': 'application/json', apikey: SP_AUTH.anonKey, ...(o.token ? { Authorization: 'Bearer ' + o.token } : {}) }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error_description || j.msg || j.message || 'Erreur ' + r.status);
   return j;
 }
+const rpc = (fn, args) => sb('/rest/v1/rpc/' + fn, args);
 async function sha(t) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 
-const INP = 'w-full px-3.5 py-3 rounded-xl bg-surface border border-line text-ink';
+const INP = 'w-full px-3.5 py-3 rounded-xl bg-surface text-ink';
 const BTN = 'w-full py-3 rounded-xl bg-ink text-paper text-sm font-semibold';
+const GHOST = 'w-full py-3 rounded-xl bg-surface text-ink text-sm font-semibold';
+const LINK = 'w-full text-xs text-muted underline py-1';
 const field = (id, label, type, ph, ac, v) => `<div class="min-w-0"><label for="${id}" class="block text-xs font-medium text-muted mb-1">${label}</label><input id="${id}" type="${type}" value="${escapeHtml(v || '')}" placeholder="${ph}" autocomplete="${ac || 'off'}" class="${INP}" /></div>`;
-const shell = (t, sub, body) => `<div class="space-y-5"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-ink flex items-center justify-center shrink-0"><span class="font-serif text-paper text-lg font-semibold">SP</span></div><div><h2 class="font-serif text-2xl font-semibold text-ink leading-tight">${t}</h2><p class="text-xs text-muted">${sub}</p></div></div>${body}<p id="auth-msg" class="text-xs text-peachInk min-h-[1rem]"></p></div>`;
+const shell = (t, sub, body) => `<div class="space-y-5"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-2xl bg-ink flex items-center justify-center shrink-0"><span class="font-serif text-paper text-lg font-semibold">SP</span></div><div><h2 class="font-serif text-2xl font-semibold text-ink leading-tight">${t}</h2>${sub ? `<p class="text-xs text-muted">${sub}</p>` : ''}</div></div>${body}<p id="auth-msg" class="text-xs text-peachInk min-h-[1rem]"></p></div>`;
 function authShow(html) { $('auth-card').innerHTML = html; $('auth-overlay').classList.remove('hidden'); $('auth-overlay').scrollTop = 0; }
 function authHide() { $('auth-overlay').classList.add('hidden'); }
 
@@ -5101,87 +5107,220 @@ function renderHeaderProfile() {
   if (el && state.profile && state.profile.pseudo) { el.textContent = 'Salut, ' + state.profile.pseudo; el.className = 'text-xs sm:text-sm font-semibold text-ink truncate'; }
 }
 
-function renderAuth(step) {
-  if (step === 'signup') {
-    authShow(shell('Crée ton compte', 'Sport Perfect', `<div class="space-y-3">${field('a-pseudo', 'Pseudonyme', 'text', 'ex : Alex', 'nickname')}${field('a-email', 'Adresse e-mail', 'email', 'prenom@mail.com', 'email')}${field('a-pass', 'Mot de passe (8 caractères min.)', 'password', '••••••••', 'new-password')}</div>
-      ${isRemote() ? '<p class="text-xs text-muted">Un code à 6 chiffres sera envoyé à ton adresse pour la vérifier.</p>' : '<p class="text-xs text-sandInk bg-sandBg border border-sandBorder rounded-xl p-3">Mode local : l’envoi du code par e-mail n’est pas encore configuré, ton adresse ne sera donc pas vérifiée. Le compte reste sur cet appareil.</p>'}
-      <button type="button" id="a-go" onclick="doSignup()" class="${BTN}">Créer mon compte</button>
-      <button type="button" onclick="renderAuth('login')" class="w-full text-xs text-muted underline py-1">J’ai déjà un compte</button>`));
+function renderAuth(step, pre, note) {
+  if (step === 'home') {
+    authShow(shell('Sport Perfect', '', `<div class="space-y-3 pt-2"><button type="button" onclick="renderAuth('login')" class="${BTN}">Connexion</button><button type="button" onclick="renderAuth('signup')" class="${GHOST}">Créer un compte</button></div>`));
+  } else if (step === 'signup') {
+    authShow(shell('Crée ton compte', '', `<div class="space-y-3">${field('a-pseudo', 'Pseudonyme (unique)', 'text', 'ex : Alex', 'nickname')}${field('a-email', 'Adresse e-mail', 'email', 'prenom@mail.com', 'email', pre)}${field('a-pass', 'Mot de passe (8 caractères min.)', 'password', '••••••••', 'new-password')}</div>
+      ${isRemote() ? '' : '<p class="text-xs text-sandInk bg-sandBg rounded-xl p-3">Mode local : l’e-mail ne peut pas être vérifié tant que le service d’envoi n’est pas configuré. Le compte reste sur cet appareil.</p>'}
+      <button type="button" id="a-go" onclick="doSignup()" class="${BTN}">Créer mon compte</button><button type="button" onclick="renderAuth('login')" class="${LINK}">J’ai déjà un compte</button>`));
   } else if (step === 'code') {
-    authShow(shell('Vérifie ton e-mail', 'Code envoyé à ' + escapeHtml(pend.email), `${field('a-code', 'Code à 6 chiffres', 'text', '123456', 'one-time-code')}
-      <button type="button" id="a-go" onclick="doVerify()" class="${BTN}">Valider</button>
-      <button type="button" onclick="resendCode()" class="w-full text-xs text-muted underline py-1">Renvoyer le code</button>
-      <button type="button" onclick="renderAuth('signup')" class="w-full text-xs text-muted underline py-1">Changer d’adresse</button>`));
+    authShow(shell('Vérifie ton e-mail', 'Code envoyé à ' + escapeHtml(pend.email), `${field('a-code', 'Code à 6 chiffres', 'text', '123456', 'one-time-code')}<button type="button" onclick="doVerify()" class="${BTN}">Valider</button><button type="button" onclick="resendCode()" class="${LINK}">Renvoyer le code</button><button type="button" onclick="renderAuth('home')" class="${LINK}">Retour</button>`));
+  } else if (step === 'reset') {
+    authShow(shell('Nouveau mot de passe', '', `${field('a-pass', 'Nouveau mot de passe (8 caractères min.)', 'password', '••••••••', 'new-password')}<button type="button" onclick="doReset()" class="${BTN}">Enregistrer</button>`));
   } else {
-    const a = authGet() || {};
-    authShow(shell('Connexion', 'Content de te revoir', `<div class="space-y-3">${field('a-email', 'Adresse e-mail', 'email', 'prenom@mail.com', 'email', a.email)}${field('a-pass', 'Mot de passe', 'password', '••••••••', 'current-password')}</div>
-      <button type="button" id="a-go" onclick="doLogin()" class="${BTN}">Se connecter</button>
-      <button type="button" onclick="renderAuth('signup')" class="w-full text-xs text-muted underline py-1">Créer un compte</button>`));
+    authShow(shell('Connexion', '', `<div class="space-y-3">${field('a-email', 'Adresse e-mail', 'email', 'prenom@mail.com', 'email', pre || (authGet() || {}).email)}${field('a-pass', 'Mot de passe', 'password', '••••••••', 'current-password')}</div>
+      <button type="button" id="a-go" onclick="doLogin()" class="${BTN}">Se connecter</button><button type="button" id="a-forgot" onclick="doForgot()" class="hidden w-full text-xs text-peachInk underline py-1">Mot de passe oublié ?</button><button type="button" onclick="renderAuth('signup', val('a-email'))" class="${LINK}">Créer un compte</button>`));
   }
+  if (note) amsg(note);
 }
 
-function finishAuth(email, pseudo, verified, session) {
-  const a = authGet() || {};
-  authSet({ ...a, email, pseudo, verified, loggedIn: true, session: session ? { access_token: session.access_token, refresh_token: session.refresh_token } : a.session });
+function loadAccountData(email, fresh) {
+  try {
+    const raw = fresh ? null : localStorage.getItem('sp_data::' + email);
+    if (raw) localStorage.setItem(STORAGE_KEY, raw);
+    else if (fresh || (state.profile && state.profile.email && state.profile.email !== email)) localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  state = loadState();
+}
+function finishAuth(email, pseudo, verified, session, isNew) {
+  authSet({ email, pseudo, verified, loggedIn: true, session: session ? { access_token: session.access_token, refresh_token: session.refresh_token } : null });
+  loadAccountData(email, isNew);
   const p = state.profile || {};
   state.profile = { ...p, email, pseudo, verified, onboarded: Boolean(p.onboarded) };
-  saveState(); renderHeaderProfile();
-  state.profile.onboarded ? authHide() : startQuiz();
+  saveState(); renderHeaderProfile(); applyGymVisibility();
+  if (state.profile.onboarded) { authHide(); switchMainTab(state.activeTab || 'planning'); } else startQuiz();
 }
 
 async function doSignup() {
-  const pseudo = val('a-pseudo'), email = val('a-email').toLowerCase(), pass = $('a-pass').value;
+  const pseudo = val('a-pseudo'), email = val('a-email').toLowerCase(), pass = $('a-pass').value, m = accounts();
+  const stop = (t) => { $('a-go').disabled = false; amsg(t); };
   if (pseudo.length < 2) return amsg('Choisis un pseudonyme (2 caractères min.).');
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return amsg('Adresse e-mail invalide.');
   if (pass.length < 8) return amsg('Mot de passe : 8 caractères minimum.');
   $('a-go').disabled = true; amsg('Un instant…');
   try {
     if (isRemote()) {
-      const j = await sb('/signup', { email, password: pass, data: { pseudo } });
+      let free = true; try { free = await rpc('pseudo_available', { p: pseudo }); } catch (e) {}
+      if (!free) return stop('Ce pseudonyme est déjà pris.');
+      const j = await sb('/auth/v1/signup', { email, password: pass, data: { pseudo } });
       pend = { email, pseudo };
-      return j.access_token ? finishAuth(email, pseudo, true, j) : renderAuth('code');
+      return j.access_token ? finishAuth(email, pseudo, true, j, true) : renderAuth('code');
     }
+    if (m[email]) return stop('Cette adresse a déjà un compte : connecte-toi.');
+    if (Object.values(m).some((x) => (x.pseudo || '').toLowerCase() === pseudo.toLowerCase())) return stop('Ce pseudonyme est déjà pris.');
     const salt = crypto.getRandomValues(new Uint32Array(2)).join('-');
-    authSet({ email, pseudo, salt, hash: await sha(salt + pass), loggedIn: true, verified: false });
-    finishAuth(email, pseudo, false);
-  } catch (e) { amsg(e.message); $('a-go').disabled = false; }
+    m[email] = { pseudo, salt, hash: await sha(salt + pass), verified: false }; jset(ACC_KEY, m);
+    finishAuth(email, pseudo, false, null, true);
+  } catch (e) { stop(e.message); }
 }
 async function doVerify() {
-  try { const j = await sb('/verify', { type: 'signup', email: pend.email, token: val('a-code') }); finishAuth(pend.email, pend.pseudo, true, j); }
+  try { const j = await sb('/auth/v1/verify', { type: 'signup', email: pend.email, token: val('a-code') }); finishAuth(pend.email, pend.pseudo, true, j, !state.profile || state.profile.email !== pend.email); }
   catch (e) { amsg(e.message); }
 }
-async function resendCode() {
-  try { await sb('/resend', { type: 'signup', email: pend.email }); amsg('Nouveau code envoyé.'); } catch (e) { amsg(e.message); }
+async function resendCode() { try { await sb('/auth/v1/resend', { type: 'signup', email: pend.email }); amsg('Nouveau code envoyé.'); } catch (e) { amsg(e.message); } }
+
+async function loginFailed(email) {
+  let exists = true;
+  if (isRemote()) { try { exists = await rpc('email_exists', { e: email }); } catch (er) {} }
+  if (!exists) return renderAuth('signup', email, 'Aucun compte avec cette adresse : crée-le ici.');
+  amsg('Mot de passe incorrect.'); $('a-forgot').classList.remove('hidden');
 }
 async function doLogin() {
-  const email = val('a-email').toLowerCase(), pass = $('a-pass').value, a = authGet() || {};
+  const email = val('a-email').toLowerCase(), pass = $('a-pass').value;
   try {
     if (isRemote()) {
-      const j = await sb('/token?grant_type=password', { email, password: pass });
+      let j;
+      try { j = await sb('/auth/v1/token?grant_type=password', { email, password: pass }); } catch (e) { return loginFailed(email); }
       const meta = (j.user && j.user.user_metadata) || {};
-      return finishAuth(email, meta.pseudo || (state.profile && state.profile.pseudo) || email.split('@')[0], true, j);
+      return finishAuth(email, meta.pseudo || email.split('@')[0], true, j, false);
     }
-    if (!a.hash || a.email !== email || (await sha(a.salt + pass)) !== a.hash) return amsg('E-mail ou mot de passe incorrect.');
-    finishAuth(email, a.pseudo, Boolean(a.verified));
+    const acc = accounts()[email];
+    if (!acc) return renderAuth('signup', email, 'Aucun compte avec cette adresse : crée-le ici.');
+    if ((await sha(acc.salt + pass)) !== acc.hash) return loginFailed(email);
+    finishAuth(email, acc.pseudo, Boolean(acc.verified), null, false);
   } catch (e) { amsg(e.message); }
 }
-function doLogout() { const a = authGet() || {}; authSet({ ...a, loggedIn: false, session: null }); closeSettings(); renderAuth('login'); }
+async function doForgot() {
+  const email = val('a-email').toLowerCase();
+  if (!isRemote()) return amsg('Réinitialisation par e-mail indisponible tant que le service d’envoi n’est pas configuré.');
+  try { await sb('/auth/v1/recover', { email }); amsg('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d’être envoyé.'); } catch (e) { amsg(e.message); }
+}
+async function doReset() {
+  const p = $('a-pass').value;
+  if (p.length < 8) return amsg('Mot de passe : 8 caractères minimum.');
+  try { await sb('/auth/v1/user', { password: p }, { method: 'PUT', token: pend.token }); history.replaceState(null, '', location.pathname); renderAuth('login', '', 'Mot de passe modifié : connecte-toi.'); } catch (e) { amsg(e.message); }
+}
+function doLogout() { const a = authGet() || {}; authSet({ ...a, loggedIn: false, session: null }); closeSettings(); renderAuth('home'); }
 
 function showAuthGate() {
   renderHeaderProfile();
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('type') === 'recovery' && h.get('access_token')) { pend = { token: h.get('access_token') }; return renderAuth('reset'); }
   const a = authGet();
-  if (!state.profile || !a) return renderAuth(a ? 'login' : 'signup');
-  if (!a.loggedIn) return renderAuth('login');
+  if (!a || !a.loggedIn) return renderAuth('home');
+  if (!state.profile) { state.profile = { email: a.email, pseudo: a.pseudo, verified: Boolean(a.verified), onboarded: false }; saveState(); }
   if (!state.profile.onboarded) return startQuiz();
   authHide();
 }
 
-function openSettings() {
-  const p = state.profile || {};
-  $('settings-account').innerHTML = `<div class="rounded-xl bg-paper border border-line p-3 space-y-0.5"><div class="text-sm font-semibold text-ink">${escapeHtml(p.pseudo || '—')}</div><div class="text-xs text-muted break-all">${escapeHtml(p.email || '')}</div><div class="text-[11px] ${p.verified ? 'text-sageInk' : 'text-sandInk'}">${p.verified ? 'E-mail vérifié' : 'E-mail non vérifié'}</div></div>`;
-  $('settings-backdrop').classList.remove('hidden'); $('settings-drawer').classList.remove('-translate-x-full');
+// ----- Menu latéral & onglet Compte -----
+function markNav(t) {
+  ['planning', 'programme', 'seances', 'muscles', 'carnet', 'seche', 'compte'].forEach((k) => { const b = $('dn-' + k); if (b) b.className = 'w-full text-left px-4 py-3 rounded-xl text-sm font-semibold transition ' + (k === t ? 'bg-paper text-ink' : 'text-muted hover:text-ink'); });
 }
+function goTab(t) { closeSettings(); switchMainTab(t); }
+function openSettings() { markNav(state.activeTab); $('settings-backdrop').classList.remove('hidden'); $('settings-drawer').classList.remove('-translate-x-full'); }
 function closeSettings() { $('settings-backdrop').classList.add('hidden'); $('settings-drawer').classList.add('-translate-x-full'); }
+
+function renderCompte() {
+  const p = state.profile || {}, ph = p.phone || '';
+  const badge = (ok) => `<span class="text-xs font-semibold ${ok ? 'text-sageInk' : 'text-sandInk'}">${ok ? 'Vérifié' : 'Non vérifié'}</span>`;
+  $('compte-body').innerHTML = `<div class="space-y-6 max-w-lg"><h3 class="text-sm font-semibold text-ink">Informations</h3>
+    <div><div class="text-xs text-muted">Pseudonyme</div><div class="text-sm font-semibold text-ink">${escapeHtml(p.pseudo || '—')}</div></div>
+    <div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-xs text-muted">Adresse e-mail</div><div class="text-sm text-ink break-all">${escapeHtml(p.email || '')}</div></div><div class="text-right shrink-0">${badge(p.verified)}${p.verified ? '' : '<button type="button" onclick="resendVerify()" class="block ml-auto text-xs underline text-mistInk mt-1">Renvoyer le code</button>'}</div></div>
+    <div class="space-y-2"><div class="flex items-center justify-between"><label for="c-phone" class="text-xs text-muted">Numéro de téléphone</label>${ph ? badge(p.phoneVerified) : ''}</div>
+      <div class="flex gap-2"><input id="c-phone" type="tel" value="${escapeHtml(ph)}" placeholder="+33 6 12 34 56 78" autocomplete="tel" class="${INP} py-2.5" /><button type="button" onclick="savePhone()" class="px-4 rounded-xl bg-surface text-sm font-semibold text-ink">Enregistrer</button></div>
+      ${ph && !p.phoneVerified ? '<div id="c-pbox" class="flex gap-2"><button type="button" onclick="sendPhoneCode()" class="px-4 py-2.5 rounded-xl bg-ink text-paper text-sm font-semibold">Envoyer le code par SMS</button></div>' : ''}</div>
+    <div class="space-y-2 pt-2"><button type="button" onclick="startQuiz()" class="w-full text-left px-4 py-3 rounded-xl bg-surface text-sm font-semibold text-ink">Refaire le questionnaire</button><button type="button" onclick="doLogout()" class="w-full text-left px-4 py-3 rounded-xl bg-surface text-sm font-semibold text-ink">Se déconnecter</button></div></div>`;
+}
+async function resendVerify() {
+  const p = state.profile;
+  if (!isRemote()) return showToast('Envoi d’e-mail non configuré (voir config.js)');
+  try { await sb('/auth/v1/resend', { type: 'signup', email: p.email }); pend = { email: p.email, pseudo: p.pseudo }; renderAuth('code'); } catch (e) { showToast(e.message); }
+}
+function savePhone() {
+  let ph = val('c-phone').replace(/[^\d+]/g, '');
+  if (/^0\d{9}$/.test(ph)) ph = '+33' + ph.slice(1);
+  if (ph.length < 8) return showToast('Numéro invalide');
+  state.profile.phone = ph; state.profile.phoneVerified = false; saveState(); renderCompte(); showToast('Numéro enregistré');
+}
+async function sendPhoneCode() {
+  const a = authGet() || {};
+  if (!isRemote() || !a.session) return showToast('Envoi de SMS non configuré');
+  try {
+    await sb('/auth/v1/user', { phone: state.profile.phone }, { method: 'PUT', token: a.session.access_token });
+    $('c-pbox').innerHTML = `<input id="c-pcode" type="text" placeholder="Code reçu" autocomplete="one-time-code" class="${INP} py-2.5" /><button type="button" onclick="verifyPhone()" class="px-4 rounded-xl bg-ink text-paper text-sm font-semibold">Valider</button>`;
+  } catch (e) { showToast(e.message); }
+}
+async function verifyPhone() {
+  try { await sb('/auth/v1/verify', { type: 'phone_change', phone: state.profile.phone, token: val('c-pcode') }); state.profile.phoneVerified = true; saveState(); renderCompte(); showToast('Numéro vérifié'); }
+  catch (e) { showToast(e.message); }
+}
+
+// ----- Semaine type -----
+function saveTemplateWeek() {
+  state.templateWeek = JSON.parse(JSON.stringify({ events: state.events, classHours: state.classHours, gymCount: state.gymCount, gymDays: state.gymDays }));
+  saveState(); showToast('Semaine type enregistrée');
+}
+function restoreTemplateWeek() {
+  if (!state.templateWeek) return showToast('Aucune semaine type enregistrée');
+  const t = JSON.parse(JSON.stringify(state.templateWeek));
+  state.events = t.events; state.classHours = t.classHours; state.gymCount = t.gymCount; state.gymDays = t.gymDays;
+  saveState(); renderPlanning(); showToast('Semaine type rétablie');
+}
+
+// ----- Exercices cochés : décochage automatique après 24 h (charges et répétitions conservées) -----
+function expireChecks() {
+  const now = Date.now(); let ch = false;
+  Object.values(state.workoutLogs || {}).forEach((l) => {
+    if (!l.checked) return;
+    if (!l.at) { l.at = now; ch = true; } else if (now - l.at > 86400000) { l.checked = false; l.at = 0; ch = true; }
+  });
+  if (ch) saveState();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { expireChecks(); if (['programme', 'seances', 'muscles'].includes(state.activeTab)) renderProgramme(); } });
+
+// ----- Suivi calorique du jour -----
+const MET = { gym: 5, run: 9, foot: 8, leisure: 5 };
+function dailyTarget(dayIdx) {
+  const c = state.calc || {}, w = +c.weight || 75, h = +c.height || 175, ag = +c.age || 25, f = parseFloat(c.factor) || 1.65;
+  const tdee = (10 * w + 6.25 * h - 5 * ag + 5) * f;
+  const kcalOf = (e) => ((timeToMin(e.end) - timeToMin(e.start)) / 60) * (MET[e.category] || 5) * w;
+  const act = state.events.filter((e) => e.category !== 'class');
+  const week = act.reduce((t, e) => t + kcalOf(e), 0) / 7, train = act.filter((e) => e.day === dayIdx).reduce((t, e) => t + kcalOf(e), 0);
+  const g = state.goal || { type: 'keep', speed: 0.5 }, step = Math.min(550, Math.max(150, Math.round(((g.speed || 0.5) * 7700) / 7)));
+  const adj = g.type === 'cut' ? -(c.deficit || step) : g.type === 'bulk' ? step : 0;
+  return { target: Math.max(1650, Math.round(tdee + (train - week) + adj)), train: Math.round(train) };
+}
+function renderKcal() {
+  if (!$('kcal-donut')) return;
+  const meals = (state.meals || {})[getTodayISO()] || [], sum = (k) => meals.reduce((t, m) => t + (m[k] || 0), 0);
+  const tot = sum('kcal'), { target, train } = dailyTarget((new Date().getDay() + 6) % 7), pct = Math.min(100, Math.round((tot / target) * 100));
+  $('kcal-donut').innerHTML = `<svg viewBox="0 0 36 36" class="w-full h-full -rotate-90"><circle cx="18" cy="18" r="15.9155" fill="none" stroke="#E4DED2" stroke-width="3.6"/><circle cx="18" cy="18" r="15.9155" fill="none" stroke="${tot > target ? '#DA865D' : '#6CA685'}" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="${pct} ${100 - pct}"/></svg><div class="absolute inset-0 flex flex-col items-center justify-center"><span class="font-serif text-2xl font-semibold text-ink tabular-nums">${tot}</span><span class="text-[11px] text-muted">/ ${target} kcal</span></div>`;
+  $('kcal-summary').innerHTML = `<div class="text-sm font-semibold text-ink">${tot > target ? 'Dépassé de ' + (tot - target) : 'Reste ' + (target - tot)} kcal</div><div class="text-xs text-muted">Protéines ${sum('p')} g · Glucides ${sum('c')} g · Lipides ${sum('f')} g${train ? ' · activité du jour ~' + train + ' kcal' : ''}</div>`;
+  $('meal-list').innerHTML = meals.map((m) => `<div class="py-2 flex items-center justify-between gap-2"><span class="min-w-0 truncate">${escapeHtml(m.name)}</span><span class="shrink-0 flex items-center gap-3"><span class="tabular-nums font-semibold">${m.kcal} kcal</span><button type="button" onclick="delMeal('${m.id}')" class="text-subtle hover:text-peachInk">×</button></span></div>`).join('');
+}
+async function addMeal() {
+  const text = val('meal-text'), hint = $('meal-hint');
+  if (!text) return;
+  let items = [];
+  try {
+    if (window.SP_CONFIG && window.SP_CONFIG.aiUrl) {
+      hint.textContent = 'Estimation en cours…';
+      const r = await fetch(window.SP_CONFIG.aiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(SP_AUTH.anonKey ? { apikey: SP_AUTH.anonKey, Authorization: 'Bearer ' + (((authGet() || {}).session || {}).access_token || SP_AUTH.anonKey) } : {}) }, body: JSON.stringify({ text }) });
+      items = ((await r.json()).items || []).filter((x) => x && x.kcal > 0);
+    } else {
+      const m = text.match(/(\d+)\s*kcal/i);
+      if (!m) { hint.textContent = 'Assistant IA non configuré : indique les calories, ex. « Riz poulet 650 kcal ».'; return; }
+      items = [{ name: text.replace(m[0], '').trim() || 'Repas', kcal: +m[1] }];
+    }
+  } catch (e) { hint.textContent = 'Estimation impossible pour le moment.'; return; }
+  if (!items.length) { hint.textContent = 'Rien de reconnu, reformule ton repas.'; return; }
+  const day = getTodayISO(); state.meals = state.meals || {}; state.meals[day] = state.meals[day] || [];
+  items.forEach((x) => state.meals[day].push({ id: 'm' + Date.now() + Math.random().toString(36).slice(2, 5), name: x.name || text, kcal: Math.round(x.kcal), p: Math.round(x.p || 0), c: Math.round(x.c || 0), f: Math.round(x.f || 0) }));
+  $('meal-text').value = ''; hint.textContent = ''; saveState(); renderKcal();
+}
+function delMeal(id) { const d = getTodayISO(); state.meals[d] = (state.meals[d] || []).filter((m) => m.id !== id); saveState(); renderKcal(); }
 
 // ----- Sports, salle & vues -----
 const GYM_SPORTS = new Set(['Musculation', 'Fitness', 'CrossFit', 'Hyrox', 'Powerlifting', 'Haltérophilie', 'Cross-training']);
@@ -5193,8 +5332,10 @@ const gymLabel = () => (state.gym && state.gym.name ? state.gym.name + (/Cartouc
 
 function applyGymVisibility() {
   const g = usesGym(), hide = (el, h) => el && el.classList.toggle('hidden', h);
-  ['nav-programme', 'nav-seances', 'nav-muscles'].forEach((id) => hide($(id), !g));
-  [['input-gym-count', 'div'], ['gym-days-picker', '.rounded-xl'], ['toggle-avoid-peak', '.rounded-xl'], ['crowd-histogram', '.bg-surface'], ['btn-run-1', 'div']].forEach(([id, sel]) => { const e = $(id); hide(e && e.closest(sel), !g || id === 'btn-run-1'); });
+  ['dn-programme', 'dn-seances', 'dn-muscles'].forEach((id) => hide($(id), !g));
+  [['input-gym-count', 'div'], ['gym-days-picker', '.rounded-xl'], ['toggle-avoid-peak', '.rounded-xl'], ['crowd-histogram', '.bg-surface']].forEach(([id, sel]) => { const e = $(id); hide(e && e.closest(sel), !g); });
+  const rb = $('btn-run-1'), runs = !Array.isArray(state.sports) || state.sports.some((s) => /Course|Trail/.test(s.name));
+  hide(rb && rb.closest('div'), !runs);
 }
 function setupViews() {
   [['workout-subtabs', 'seances-slot'], ['workout-content', 'seances-slot'], ['muscle-priority-grid', 'muscles-slot']].forEach(([id, slot]) => { const e = $(id), s = $(slot); if (e && s) s.appendChild(e); });
@@ -5230,13 +5371,13 @@ function exportICS() {
 
 // ----- Questionnaire -----
 const chip = (on, fn, label) => `<button type="button" onclick="${fn}" class="px-3.5 py-2.5 rounded-xl border text-sm font-semibold ${on ? 'bg-peachBg border-peachBorder text-peachInk' : 'bg-surface border-line text-muted'}">${label}</button>`;
-const qSteps = () => { const sp = quiz.a.sports; return ['id', 'sports', ...(sp.some((s) => s.name !== 'Musculation') ? ['slots'] : []), 'week', ...(sp.some((s) => GYM_SPORTS.has(s.name)) ? ['n', 'muscles', 'days', 'gym'] : [])]; };
+const qSteps = () => { const sp = quiz.a.sports; return ['id', 'goal', 'sports', ...(sp.some((s) => s.name !== 'Musculation') ? ['slots'] : []), 'week', ...(sp.some((s) => GYM_SPORTS.has(s.name)) ? ['n', 'muscles', 'days', 'gym'] : [])]; };
 const qAll = () => [...SPORTS_LIST, ...quiz.custom];
 
 function startQuiz() {
   closeSettings();
   const c = state.calc || {};
-  quiz = { s: 0, custom: [], a: { height: c.height || '', weight: c.weight || '', age: c.age || '', sports: [], n: 3, muscles: ['pecs', 'dos'], days: [], slot: 'auto',
+  quiz = { s: 0, custom: [], a: { height: c.height || '', weight: c.weight || '', age: c.age || '', sports: [], goal: 'cut', speed: 0.5, tw: '', n: 3, muscles: ['pecs', 'dos'], days: [], slot: 'auto',
     work: [0, 1, 2, 3, 4].map(() => ({ on: true, start: '08:30', end: '17:00' })),
     gym: { name: '', q: '' }, equip: { bodyweight: true, dumbbells: true, barbell: true, cable: true, machine: true } } };
   renderQuiz();
@@ -5244,14 +5385,15 @@ function startQuiz() {
 function qCapture() {
   const a = quiz.a, st = qSteps()[quiz.s];
   if (st === 'id') { a.height = val('q-h'); a.weight = val('q-w'); a.age = val('q-a'); }
+  if (st === 'goal') a.tw = val('q-tw');
   if (st === 'week') a.work.forEach((w, i) => { w.on = $('qw-on-' + i).checked; w.start = val('qw-s-' + i); w.end = val('qw-e-' + i); });
-  if (st === 'slots') a.sports.forEach((s, i) => { if ($('qt-s-' + i)) { s.start = val('qt-s-' + i); s.end = val('qt-e-' + i); } });
+  if (st === 'slots') a.sports.forEach((s, i) => Object.keys(s.slots).forEach((k) => { if ($(`qt-s-${i}-${k}`)) { s.slots[k].start = val(`qt-s-${i}-${k}`); s.slots[k].end = val(`qt-e-${i}-${k}`); } }));
   if (st === 'gym') a.gym.q = val('q-gs');
 }
 function qSet(k, v) {
   qCapture();
   const a = quiz.a;
-  if (k === 'n' || k === 'slot') a[k] = v; else { const l = a[k], i = l.indexOf(v); i < 0 ? l.push(v) : l.splice(i, 1); }
+  if (['n', 'slot', 'goal', 'speed'].includes(k)) a[k] = v; else { const l = a[k], i = l.indexOf(v); i < 0 ? l.push(v) : l.splice(i, 1); }
   renderQuiz();
 }
 function qList() {
@@ -5260,7 +5402,7 @@ function qList() {
 }
 function qTog(i) {
   const n = qAll()[i], l = quiz.a.sports, k = l.findIndex((s) => s.name === n);
-  k < 0 ? l.push({ name: n, days: [], start: '18:00', end: '19:30' }) : l.splice(k, 1);
+  k < 0 ? l.push({ name: n, slots: {} }) : l.splice(k, 1);
   qList();
 }
 function qAdd() {
@@ -5271,7 +5413,7 @@ function qAdd() {
   const i = qAll().findIndex((x) => x.toLowerCase() === n.toLowerCase());
   if (!quiz.a.sports.some((s) => s.name === qAll()[i])) qTog(i); else qList();
 }
-function qDay(i, d) { qCapture(); const l = quiz.a.sports[i].days, k = l.indexOf(d); k < 0 ? l.push(d) : l.splice(k, 1); renderQuiz(); }
+function qDay(i, d) { qCapture(); const s = quiz.a.sports[i].slots; if (s[d]) delete s[d]; else s[d] = { start: '18:00', end: '19:30' }; renderQuiz(); }
 function qGymList() {
   const t = val('q-gs').toLowerCase(), g = quiz.a.gym;
   let h = GYMS.map((n, i) => [n, i]).filter(([n]) => n.toLowerCase().includes(t)).map(([n, i]) => chip(g.name === n, `qGym(${i})`, escapeHtml(n))).join('');
@@ -5291,8 +5433,9 @@ function renderQuiz() {
   const tm = (id, v) => `<input id="${id}" type="time" value="${v}" class="${INP} py-2" />`;
   let t, sub = '', body;
   if (st === 'id') { t = 'Toi en quelques chiffres'; body = `<div class="grid grid-cols-3 gap-3">${field('q-h', 'Taille (cm)', 'number', '180', 'off', a.height)}${field('q-w', 'Poids (kg)', 'number', '75', 'off', a.weight)}${field('q-a', 'Âge', 'number', '25', 'off', a.age)}</div>`; }
+  else if (st === 'goal') { t = 'Ton objectif'; body = `<div class="flex flex-wrap gap-2">${[['cut', 'Sèche'], ['keep', 'Maintien'], ['bulk', 'Prise de masse']].map(([v, l]) => chip(a.goal === v, `qSet('goal','${v}')`, l)).join('')}</div>${a.goal === 'keep' ? '' : field('q-tw', 'Poids cible (kg)', 'number', '70', 'off', a.tw) + `<div class="text-xs font-medium text-muted pt-1">Rythme souhaité</div><div class="flex flex-wrap gap-2">${[[0.25, 'Lent'], [0.5, 'Modéré'], [0.75, 'Rapide']].map(([v, l]) => chip(a.speed === v, `qSet('speed',${v})`, `${l} · ${String(v).replace('.', ',')} kg/sem`)).join('')}</div><p class="text-xs text-muted">Plus le rythme est rapide, plus il est difficile à tenir ; plus il est lent, plus il est facile.</p>`}`; }
   else if (st === 'sports') { t = 'Tes sports'; sub = 'Choisis-en autant que tu veux'; body = `<input id="q-search" type="search" oninput="qList()" placeholder="Rechercher un sport" class="${INP}" /><div id="q-list" class="flex flex-wrap gap-2"></div><div class="flex gap-2"><input id="q-new" type="text" placeholder="Autre sport…" class="${INP}" /><button type="button" onclick="qAdd()" class="px-5 rounded-xl bg-surface border border-line text-sm font-semibold text-ink">Ajouter</button></div>`; }
-  else if (st === 'slots') { t = 'Jours et horaires'; body = `<div class="space-y-2.5">${a.sports.map((s, i) => s.name === 'Musculation' ? '' : `<div class="rounded-xl border border-line bg-surface p-3 space-y-2"><div class="text-sm font-semibold text-ink">${escapeHtml(s.name)}</div><div class="flex flex-wrap gap-1.5">${DAYS_SHORT.map((d, k) => chip(s.days.includes(k), `qDay(${i},${k})`, d)).join('')}</div><div class="flex items-center gap-2">${tm('qt-s-' + i, s.start)}<span class="text-muted">→</span>${tm('qt-e-' + i, s.end)}</div></div>`).join('')}</div>`; }
+  else if (st === 'slots') { t = 'Jours et horaires'; body = `<div class="space-y-5">${a.sports.map((s, i) => s.name === 'Musculation' ? '' : `<div class="space-y-2"><div class="flex items-baseline justify-between"><span class="text-sm font-semibold text-ink">${escapeHtml(s.name)}</span><span class="text-xs text-muted">${Object.keys(s.slots).length} jour(s) / semaine</span></div><div class="flex flex-wrap gap-1.5">${DAYS_SHORT.map((d, k) => chip(s.slots[k], `qDay(${i},${k})`, d)).join('')}</div>${Object.keys(s.slots).sort().map((k) => `<div class="flex items-center gap-2"><span class="w-10 text-xs text-muted">${DAYS_SHORT[k]}</span>${tm(`qt-s-${i}-${k}`, s.slots[k].start)}<span class="text-muted">→</span>${tm(`qt-e-${i}-${k}`, s.slots[k].end)}</div>`).join('')}</div>`).join('')}</div>`; }
   else if (st === 'week') { t = 'Ta semaine type'; sub = 'Travail ou cours · décoche les jours libres'; body = `<div class="space-y-2.5">${a.work.map((w, i) => `<div class="rounded-xl border border-line bg-surface p-3 space-y-2"><label class="flex items-center gap-2 text-sm font-semibold text-ink"><input id="qw-on-${i}" type="checkbox" ${w.on ? 'checked' : ''} class="w-4 h-4 accent-[#8D78C2]" />${DAYS_FULL[i]}</label><div class="flex items-center gap-2">${tm('qw-s-' + i, w.start)}<span class="text-muted">→</span>${tm('qw-e-' + i, w.end)}</div></div>`).join('')}</div>`; }
   else if (st === 'n') { t = 'Combien d’entraînements ?'; sub = 'Séances de salle par semaine'; body = `<div class="flex flex-wrap gap-2">${[1, 2, 3, 4, 5, 6].map((n) => chip(a.n === n, `qSet('n',${n})`, n)).join('')}</div>`; }
   else if (st === 'muscles') { t = 'Tes priorités'; sub = 'Groupes musculaires à travailler en premier'; body = `<div class="flex flex-wrap gap-2">${MUSCLE_GROUPS.map((m) => chip(a.muscles.includes(m.id), `qSet('muscles','${m.id}')`, m.label)).join('')}</div>`; }
@@ -5308,7 +5451,8 @@ function qNext(dir) {
   if (dir > 0) {
     if (st === 'id' && !(a.height >= 120 && a.height <= 230 && a.weight >= 30 && a.weight <= 250 && a.age >= 12 && a.age <= 99)) return amsg('Vérifie ta taille (cm), ton poids (kg) et ton âge.');
     if (st === 'muscles' && !a.muscles.length) return amsg('Choisis au moins un groupe musculaire.');
-    if ((st === 'week' && a.work.some(bad)) || (st === 'slots' && a.sports.some((s) => s.days.length && s.end <= s.start))) return amsg('Une heure de fin est avant l’heure de début.');
+    if (st === 'goal' && a.goal !== 'keep' && !(a.tw >= 30 && a.tw <= 250)) return amsg('Indique ton poids cible (kg).');
+    if ((st === 'week' && a.work.some(bad)) || (st === 'slots' && a.sports.some((s) => Object.values(s.slots).some((t) => t.end <= t.start)))) return amsg('Une heure de fin est avant l’heure de début.');
     if (st === 'gym' && !a.gym.name) return amsg('Choisis ta salle (ou tape son nom puis « Utiliser »).');
     if (quiz.s === steps.length - 1) return applyQuiz();
   }
@@ -5330,13 +5474,13 @@ function applyQuiz() {
   state.gymCount = n; state.gymDays = days.length ? days : null; state.autoGymCountFromPriorities = false; state.runCount = 1;
   const evs = createDefaultEvents(state.classHours, n, 1, state.musclePriorities).filter((e) => e.category === 'class');
   const cat = (nm) => (/Course|Trail/.test(nm) ? 'run' : /Football|Futsal|Rugby|Hockey|Basket|Handball|Volley/.test(nm) ? 'foot' : 'leisure');
-  a.sports.forEach((s, i) => { if (s.name !== 'Musculation') s.days.forEach((d) => evs.push({ id: `sp-${i}-${d}`, title: s.name, category: cat(s.name), day: d, start: s.start, end: s.end, fixed: true, note: '' })); });
+  a.sports.forEach((s, i) => { if (s.name !== 'Musculation') Object.entries(s.slots).forEach(([d, t]) => evs.push({ id: `sp-${i}-${d}`, title: s.name, category: cat(s.name), day: +d, start: t.start, end: t.end, fixed: true, note: '' })); });
   state.events = evs;
   if (gymOn) evs.push(...getRecommendedGymPlan(n, state.musclePriorities, state.gymDays));
-  const tot = n + a.sports.filter((s) => s.name !== 'Musculation' && s.days.length).length;
-  state.calc = { weight: w, height: +a.height, age: +a.age, factor: tot <= 4 ? '1.55' : tot <= 7 ? '1.65' : '1.78', deficit: 350 };
+  const tot = n + a.sports.reduce((t, s) => t + (s.name !== 'Musculation' ? Object.keys(s.slots).length : 0), 0);
+  state.calc = { weight: w, height: +a.height, age: +a.age, factor: tot <= 4 ? '1.55' : tot <= 7 ? '1.65' : '1.78', deficit: Math.min(550, Math.max(150, Math.round((a.speed * 7700) / 7))) };
   state.weightEntries = [{ id: 'w-' + Date.now(), date: getTodayISO(), kg: w }];
-  state.runEntries = []; state.targetWeight = Math.round(w); state.workoutLogs = {}; state.exerciseSwaps = {};
+  state.runEntries = []; state.goal = { type: a.goal, speed: a.speed }; state.targetWeight = Math.round(a.goal === 'keep' ? w : parseFloat(a.tw)); state.workoutLogs = {}; state.exerciseSwaps = {};
   state.prs = DEFAULT_PRS.map((p) => ({ ...p, value: '' }));
   state.activeWorkoutTab = 'A'; state.selectedCrowdDay = 0;
   state.profile = { ...state.profile, onboarded: true, quizVersion: 2, answers: a };
